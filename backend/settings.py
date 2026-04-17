@@ -1,3 +1,4 @@
+import copy
 import json
 from pathlib import Path
 
@@ -48,10 +49,17 @@ DEFAULTS = {
 
 def load() -> dict:
     if not SETTINGS_PATH.exists():
-        save(DEFAULTS)
-        return merge({}, DEFAULTS)
-    with SETTINGS_PATH.open() as f:
-        data = json.load(f)
+        result = copy.deepcopy(DEFAULTS)
+        save(result)
+        return result
+    try:
+        with SETTINGS_PATH.open() as f:
+            data = json.load(f)
+        if not isinstance(data, dict):
+            raise ValueError(f"Expected a JSON object, got {type(data).__name__}")
+    except (json.JSONDecodeError, ValueError) as exc:
+        print(f"WARNING: Could not read {SETTINGS_PATH}: {exc}. Using defaults.")
+        return copy.deepcopy(DEFAULTS)
     return merge(DEFAULTS, data)
 
 
@@ -62,7 +70,9 @@ def save(data: dict) -> None:
 
 
 def merge(base: dict, override: dict) -> dict:
-    result = dict(base)
+    result = {}
+    for key, value in base.items():
+        result[key] = copy.deepcopy(value) if isinstance(value, dict) else value
     for key, value in override.items():
         if key in result and isinstance(result[key], dict) and isinstance(value, dict):
             result[key] = merge(result[key], value)

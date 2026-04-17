@@ -1,7 +1,7 @@
 import json
 import pytest
 from pathlib import Path
-from unittest.mock import patch, mock_open
+from unittest.mock import patch
 
 
 def test_load_creates_defaults_when_file_missing(tmp_path):
@@ -26,6 +26,8 @@ def test_load_reads_existing_file(tmp_path):
         result = settings.load()
     assert result["session"]["photos_per_session"] == 2
     assert result["branding"]["admin_pin"] == "9999"
+    assert result["session"]["countdown_duration"] == 3
+    assert result["branding"]["attract_message"] == "Tap to Start"
 
 
 def test_load_merges_missing_keys_with_defaults(tmp_path):
