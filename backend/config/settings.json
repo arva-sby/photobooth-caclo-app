@@ -1,0 +1,41 @@
+{
+  "session": {
+    "photos_per_session": 4,
+    "countdown_duration": 3,
+    "review_mode": "manual",
+    "auto_advance_time": 10,
+    "idle_timeout": 30
+  },
+  "camera": {
+    "active_camera": "camera1",
+    "iso": "auto",
+    "shutter_speed": "auto",
+    "aperture": "auto",
+    "live_view_quality": "medium"
+  },
+  "processing": {
+    "frame_overlay": null,
+    "output_formats": ["4r", "gif"],
+    "gif_frame_delay": 0.5,
+    "strip_layout": "vertical"
+  },
+  "printing": {
+    "printer_name": null,
+    "print_size": "4r",
+    "copies": 1,
+    "auto_print": true
+  },
+  "delivery": {
+    "qr_enabled": true,
+    "local_server_port": 8080,
+    "cloud_sync_enabled": false,
+    "cloud_provider": "s3",
+    "cloud_credentials": {}
+  },
+  "branding": {
+    "event_name": "",
+    "attract_message": "Tap to Start",
+    "custom_logo": null,
+    "admin_pin": "1234"
+  }
+}
