@@ -21,7 +21,7 @@ class ConnectionManager:
         for ws in list(self._connections):
             try:
                 await ws.send_text(message)
-            except Exception:
+            except (RuntimeError, OSError):
                 dead.append(ws)
         for ws in dead:
             self.disconnect(ws)
