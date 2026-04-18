@@ -39,6 +39,8 @@ class SessionManager:
         return self._session
 
     async def start_session(self) -> Session:
+        if self._session is not None:
+            return self._session
         self._session = Session(self._settings["session"]["photos_per_session"])
         self._session.state = SessionState.COUNTDOWN
         await self._broadcast("state_change", {
@@ -49,8 +51,19 @@ class SessionManager:
         })
         return self._session
 
+    async def on_capture_start(self) -> None:
+        if not self._session or self._session.state != SessionState.COUNTDOWN:
+            return
+        self._session.state = SessionState.CAPTURING
+        await self._broadcast("state_change", {
+            "state": SessionState.CAPTURING.value,
+            "session_id": self._session.id,
+        })
+
     async def on_capture_done(self, photo_path: str) -> None:
         if not self._session:
+            return
+        if self._session.state != SessionState.CAPTURING:
             return
         self._session.captured_photos.append(photo_path)
         self._session.state = SessionState.PREVIEW
@@ -64,6 +77,8 @@ class SessionManager:
 
     async def keep_photo(self) -> None:
         if not self._session:
+            return
+        if self._session.state != SessionState.PREVIEW:
             return
         if self._session.is_complete:
             self._session.state = SessionState.PROCESSING
@@ -83,6 +98,8 @@ class SessionManager:
 
     async def retake_photo(self) -> None:
         if not self._session:
+            return
+        if self._session.state != SessionState.PREVIEW:
             return
         if self._session.captured_photos:
             self._session.captured_photos.pop()
