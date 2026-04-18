@@ -1,4 +1,3 @@
-import asyncio
 import json
 from contextlib import asynccontextmanager
 
@@ -17,8 +16,6 @@ camera_manager = CameraManager()
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Emit initial attract state so any early-connecting client gets current state
-    await ws_manager.broadcast("state_change", {"state": "attract"})
     yield
     await camera_manager.close()
 
@@ -53,11 +50,18 @@ async def websocket_endpoint(websocket: WebSocket):
     try:
         while True:
             raw = await websocket.receive_text()
-            msg = json.loads(raw)
+            try:
+                msg = json.loads(raw)
+            except json.JSONDecodeError:
+                await websocket.send_text(json.dumps({"event": "error", "data": {"message": "invalid JSON"}}))
+                continue
             event = msg.get("event")
 
             if event == "start_session":
                 await session_manager.start_session()
+
+            elif event == "capture_start":
+                await session_manager.on_capture_start()
 
             elif event == "keep_photo":
                 await session_manager.keep_photo()
