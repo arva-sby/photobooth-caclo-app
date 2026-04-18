@@ -29,8 +29,14 @@ class CameraManager:
             r = await self._client.get(f"/api/cameras/{camera_name}")
             r.raise_for_status()
             return True
-        except Exception:
+        except (httpx.TransportError, httpx.HTTPStatusError):
             return False
 
     async def close(self) -> None:
         await self._client.aclose()
+
+    async def __aenter__(self):
+        return self
+
+    async def __aexit__(self, *exc):
+        await self.close()

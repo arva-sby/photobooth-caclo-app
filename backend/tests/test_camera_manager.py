@@ -5,8 +5,9 @@ from camera_manager import CameraManager
 
 
 @pytest.fixture
-def manager():
-    return CameraManager(base_url="http://localhost:5513")
+async def manager():
+    async with CameraManager(base_url="http://localhost:5513") as cam:
+        yield cam
 
 
 async def test_list_cameras_returns_camera_list(manager):
